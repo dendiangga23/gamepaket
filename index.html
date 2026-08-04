@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game BK: Misi Kurir Hara & Pohon Keputusan</title>
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #f59e0b;
+            --purple: #8b5cf6;
+            --border: #334155;
+            --danger: #ef4444;
+            --blue: #3b82f6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 1px solid var(--border);
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px dashed var(--border);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            color: #38bdf8;
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .game-badge {
+            display: inline-block;
+            background: var(--purple);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .identity-box {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            background: #0f172a;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .identity-box input {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px 12px;
+            background: #1e293b;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: #fff;
+            outline: none;
+        }
+
+        .story-box {
+            background: #1e1b4b;
+            border-left: 4px solid var(--blue);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .story-box h3 {
+            color: #93c5fd;
+            margin-bottom: 8px;
+        }
+
+        .game-map-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .map-svg {
+            width: 100%;
+            max-width: 320px;
+            height: auto;
+        }
+
+        .quest-section {
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .quest-title {
+            color: var(--accent);
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        /* Styling Visual Pohon (Tree Diagram) */
+        .tree-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #1e293b;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px dashed #38bdf8;
+            margin-top: 15px;
+            overflow-x: auto;
+        }
+
+        .tree-node {
+            background: var(--purple);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            display: inline-block;
+        }
+
+        .tree-branches {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-top: 15px;
+            position: relative;
+            gap: 10px;
+        }
+
+        .tree-card {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+            flex: 1;
+            text-align: center;
+            min-width: 140px;
+        }
+
+        .tree-card h5 {
+            color: #38bdf8;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+        }
+
+        select, input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            background: #1e293b;
+            color: #fff;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            outline: none;
+            margin-top: 4px;
+        }
+
+        .final-answer-box {
+            background: #1e1b4b;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid var(--accent);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .house-selects {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .house-selects select {
+            width: auto;
+            min-width: 130px;
+            font-size: 1rem;
+            padding: 10px;
+            font-weight: bold;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-submit:hover {
+            background: var(--primary-dark);
+        }
+
+        .feedback-box {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 12px;
+            line-height: 1.6;
+        }
+
+        .feedback-box.correct {
+            background: #064e3b;
+            border: 1px solid var(--primary);
+            color: #a7f3d0;
+        }
+
+        .feedback-box.wrong {
+            background: #7f1d1d;
+            border: 1px solid var(--danger);
+            color: #fecaca;
+        }
+
+        .score-display {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--accent);
+            margin-top: 10px;
+        }
+
+        @media print {
+            body { background: white; color: black; }
+            .container { border: none; box-shadow: none; width: 100%; }
+            .btn-submit { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <span class="game-badge">INFORMATIKA: BERPIKIR KOMPUTASIONAL</span>
+        <h1>📦 Misi Kurir Hara & Struktur Data Pohon</h1>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">Rekonstruksi Rute Pengantaran Menggunakan Pohon Keputusan (Decision Tree)</p>
+    </div>
+
+    <!-- Identitas Murid -->
+    <div class="identity-box">
+        <input type="text" id="nama-siswa" placeholder="Nama Lengkap Siswa...">
+        <input type="text" id="kelas-siswa" placeholder="Kelas / Nomor Absen...">
+    </div>
+
+    <!-- Narasi Soal -->
+    <div class="story-box">
+        <h3>📜 Deskripsi Misi:</h3>
+        <p>Hara mengantar paket di kompleks perumahan melingkar dengan <b>9 rumah (A, B, C, D, E, F, G, H, J)</b>. Waktu tempuh antar-rumah bersebelahan adalah <b>10 menit</b>.</p>
+        <p style="margin-top: 8px;">Saat ini Hara berada di <b>Rumah H (Root)</b> dan akan mengakhiri perjalanan di <b>Rumah F</b>. Catatan waktu perjalanan paket Hara secara berurutan: <b>20 menit, 10 menit, 20 menit, dan 40 menit</b>.</p>
+    </div>
+
+    <!-- Peta Visual Melingkar -->
+    <div class="game-map-container">
+        <h4 style="color: #38bdf8; margin-bottom: 10px;">🗺️ Peta Perumahan Melingkar</h4>
+        <svg class="map-svg" viewBox="0 0 300 300">
+            <!-- Ring Jalan -->
+            <circle cx="150" cy="150" r="100" fill="none" stroke="#78350f" stroke-width="16"/>
+            <circle cx="150" cy="150" r="100" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 6"/>
+
+            <!-- Rumah Node -->
+            <g transform="translate(135, 20)"><rect width="30" height="25" rx="4" fill="#ef4444"/><text x="15" y="17" fill="#fff" font-weight="bold" text-anchor="middle" font-size="12">A</text></g>
+            <g transform="translate(205, 45)"><rect width="30" height="25" rx="4" fill="#ef4444"/><text x="15" y="17" fill="#fff" font-weight="bold" text-anchor="middle" font-size="12">B</text></g>
+            <g transform="translate(240, 110)"><rect width="30" height="25" rx="4" fill="#ef4444"/><text x="15" y="17" fill="#fff" font-weight="bold" text-anchor="middle" font-size="12">C</text></g>
+            <g transform="translate(230, 180)"><rect width="30" height="25" rx="4" fill="#ef4444"/><text x="15" y="17" fill="#fff" font-weight="bold" text-anchor="middle" font-size="12">D</text></g>
+            <g transform="translate(180, 240)"><rect width="30" height="25" rx="4" fill="#ef4444"/><text x="15" y="17" fill="#fff" font-weight="bold" text-anchor="middle" font-size="12">E</text></g>
+            <g transform="translate(110, 250)"><rect width="30" height="25" rx="4" fill="#10b981"/><text x="15" y="17" fill="#fff" font-weight="bold" text-anchor="middle" font-size="12">F</text></g>
+            <g transform="translate(45, 210)"><rect width="30" height="25" rx="4" fill="#ef4444"/><text x="15" y="17" fill="#fff" font-weight="bold" text-anchor="middle" font-size="12">G</text></g>
+            <g transform="translate(20, 135)"><rect width="30" height="25" rx="4" fill="#3b82f6"/><text x="15" y="17" fill="#fff" font-weight="bold" text-anchor="middle" font-size="12">H</text></g>
+            <g transform="translate(50, 60)"><rect width="30" height="25" rx="4" fill="#ef4444"/><text x="15" y="17" fill="#fff" font-weight="bold" text-anchor="middle" font-size="12">J</text></g>
+
+            <!-- Posisi Kurir -->
+            <circle cx="35" cy="120" r="8" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+            <text x="35" y="105" fill="#f59e0b" font-weight="bold" font-size="11" text-anchor="middle">🛵 Hara</text>
+        </svg>
+    </div>
+
+    <!-- STAGE 1: Pohon Keputusan (Tree Structure) -->
+    <div class="quest-section">
+        <div class="quest-title">🌲 Stage 1: Melengkapi Pohon Keputusan (Decision Tree)</div>
+        <p style="font-size: 0.85rem; color: #cbd5e1;">Pilih cabang rute pada pohon keputusan berikut untuk menemukan jalur yang valid sampai ke Rumah F:</p>
+
+        <div class="tree-container">
+            <!-- Root Node -->
+            <div class="tree-node">Awal (Root): Rumah H</div>
+            <p style="font-size: 0.75rem; color: #94a3b8; margin-top: 4px;">↓ Paket 1 (20 menit / 2 Rumah)</p>
+
+            <!-- Cabang Level 1 -->
+            <div class="tree-branches">
+                <!-- Cabang Kiri -->
+                <div class="tree-card">
+                    <h5>Cabang 1A: Searah Jarum Jam</h5>
+                    <label style="font-size: 0.75rem;">Tiba di Rumah:</label>
+                    <select id="tree-l1a">
+                        <option value="">-- Pilih --</option>
+                        <option value="A">A</option>
+                        <option value="G">G</option>
+                        <option value="J">J</option>
+                    </select>
+
+                    <p style="font-size: 0.7rem; color: #94a3b8; margin-top: 8px;">↓ Paket 2 (10 menit)</p>
+                    <label style="font-size: 0.75rem;">Tiba di Rumah:</label>
+                    <select id="tree-l2a">
+                        <option value="">-- Pilih --</option>
+                        <option value="B">B</option>
+                        <option value="J">J</option>
+                    </select>
+
+                    <p style="font-size: 0.7rem; color: #94a3b8; margin-top: 8px;">↓ Paket 3 (20 menit)</p>
+                    <label style="font-size: 0.75rem;">Tiba di Rumah:</label>
+                    <select id="tree-l3a">
+                        <option value="">-- Pilih --</option>
+                        <option value="H">H</option>
+                        <option value="C">C</option>
+                    </select>
+                </div>
+
+                <!-- Cabang Kanan -->
+                <div class="tree-card" style="border-color: #ef4444;">
+                    <h5>Cabang 1B: Berlawanan Jarum Jam</h5>
+                    <label style="font-size: 0.75rem;">Tiba di Rumah:</label>
+                    <select id="tree-l1b">
+                        <option value="">-- Pilih --</option>
+                        <option value="F">F</option>
+                        <option value="E">E</option>
+                    </select>
+                    <p style="font-size: 0.75rem; color: #ef4444; margin-top: 10px;"><i>(Bila memilih jalur ini, perjalanan tidak sesuai dengan catatan waktu paket 4)</i></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STAGE 2: Tantangan Utama -->
+    <div class="final-answer-box">
+        <h2>🎯 Tantangan Utama</h2>
+        <p style="font-size: 0.95rem; margin-top: 6px;">Berdasarkan penelusuran Pohon Keputusan di atas, tuliskan <b>3 Rumah secara berurutan</b> yang dikunjungi Hara SEBELUM tiba di Rumah F!</p>
+        
+        <div class="house-selects">
+            <select id="ans-1">
+                <option value="">Rumah 1...</option>
+                <option value="A">Rumah A</option> <option value="B">Rumah B</option>
+                <option value="C">Rumah C</option> <option value="D">Rumah D</option>
+                <option value="E">Rumah E</option> <option value="G">Rumah G</option>
+                <option value="H">Rumah H</option> <option value="J">Rumah J</option>
+            </select>
+            <span style="font-size: 1.5rem; align-self: center;">➔</span>
+            <select id="ans-2">
+                <option value="">Rumah 2...</option>
+                <option value="A">Rumah A</option> <option value="B">Rumah B</option>
+                <option value="C">Rumah C</option> <option value="D">Rumah D</option>
+                <option value="E">Rumah E</option> <option value="G">Rumah G</option>
+                <option value="H">Rumah H</option> <option value="J">Rumah J</option>
+            </select>
+            <span style="font-size: 1.5rem; align-self: center;">➔</span>
+            <select id="ans-3">
+                <option value="">Rumah 3...</option>
+                <option value="A">Rumah A</option> <option value="B">Rumah B</option>
+                <option value="C">Rumah C</option> <option value="D">Rumah D</option>
+                <option value="E">Rumah E</option> <option value="G">Rumah G</option>
+                <option value="H">Rumah H</option> <option value="J">Rumah J</option>
+            </select>
+        </div>
+    </div>
+
+    <button class="btn-submit" onclick="submitMission()">CEK HASIL JAWABAN</button>
+
+    <!-- Feedback & Skor -->
+    <div id="feedback" class="feedback-box">
+        <h3 id="feedback-title"></h3>
+        <p id="feedback-message" style="margin-top: 8px;"></p>
+        <div class="score-display" id="score-display"></div>
+        <div style="margin-top: 15px;">
+            <button class="btn-submit" style="background: #3b82f6;" onclick="window.print()">🖨️ Cetak / Simpan Laporan PDF</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function submitMission() {
+        const nama = document.getElementById("nama-siswa").value.trim();
+        const kelas = document.getElementById("kelas-siswa").value.trim();
+
+        if (!nama || !kelas) {
+            alert("Harap isi Nama dan Kelas terlebih dahulu!");
+            return;
+        }
+
+        const t1a = document.getElementById("tree-l1a").value;
+        const t2a = document.getElementById("tree-l2a").value;
+        const t3a = document.getElementById("tree-l3a").value;
+
+        const a1 = document.getElementById("ans-1").value;
+        const a2 = document.getElementById("ans-2").value;
+        const a3 = document.getElementById("ans-3").value;
+
+        if (!t1a || !t2a || !t3a || !a1 || !a2 || !a3) {
+            alert("Mohon lengkapi seluruh cabang pohon keputusan dan urutan 3 rumah!");
+            return;
+        }
+
+        let score = 0;
+
+        // Penilaian Cabang Pohon (40 Poin)
+        if (t1a === "A") score += 15;
+        if (t2a === "J") score += 12;
+        if (t3a === "H") score += 13;
+
+        // Penilaian Jawaban Utama (60 Poin)
+        if (a1 === "A" && a2 === "J" && a3 === "H") {
+            score += 60;
+        }
+
+        const feedback = document.getElementById("feedback");
+        const title = document.getElementById("feedback-title");
+        const msg = document.getElementById("feedback-message");
+        const scoreDisplay = document.getElementById("score-display");
+
+        feedback.style.display = "block";
+
+        if (score === 100) {
+            feedback.className = "feedback-box correct";
+            title.innerText = "🎉 JAWABAN PERFECT! (Siswa: " + nama + " - " + kelas + ")";
+            msg.innerText = "Sempurna! Penelusuran struktur data pohon Anda berhasil menemukan rute yang valid (H ➔ A ➔ J ➔ H ➔ F).";
+        } else {
+            feedback.className = "feedback-box wrong";
+            title.innerText = "🧐 HASIL ANALISIS (Siswa: " + nama + " - " + kelas + ")";
+            msg.innerText = "Skor Anda telah dihitung. Periksa kembali pilihan cabang pohon keputusan pada langkah Paket 2 dan Paket 3.";
+        }
+
+        scoreDisplay.innerText = "SKOR BERPIKIR KOMPUTASIONAL: " + score + " / 100 POIN";
+        feedback.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
